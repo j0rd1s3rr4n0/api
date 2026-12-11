@@ -26,6 +26,8 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from git_publication import GitPublication
+
 
 BASE_DIR = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
 
@@ -777,7 +779,7 @@ class ProxyAtlas:
         self.proxies: Set[str] = set()
         self.valid_proxies: Set[str] = set()
         self.history = None
-        self.sticky_valid_proxies: Set[str] = self.load_previous_valid_proxies()
+        self.sticky_valid_proxies: Set[str] = set()
 
     def load_previous_valid_proxies(self) -> Set[str]:
         candidates: Set[str] = set()
@@ -1146,28 +1148,25 @@ class ProxyAtlas:
         (root / "proxies.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         LOGGER.info("Informes CSV/JSON y listas por protocolo, pais y ASN: %s", root)
 
-    def git_operations(self) -> None:
-        files = [
-            str(self.config.raw_proxies_file),
-            str(self.config.valid_proxies_file),
-            str(self.config.proxy_list_dir),
-            str(Path(__file__).name),
-        ]
-        message = f"Actualizacion automatica proxies: {datetime.now().isoformat(timespec='seconds')}"
-        commands = [
-            ["git", "add", *files],
-            ["git", "commit", "-m", message],
-            ["git", "push"],
-        ]
-        for command in commands:
-            result = subprocess.run(command, check=True, capture_output=True, text=True)
-            if result.stdout.strip():
-                LOGGER.info(result.stdout.strip())
-            if result.stderr.strip():
-                LOGGER.info(result.stderr.strip())
-        LOGGER.info("Cambios subidos a Git")
-
     def run(self) -> None:
+        if not self.config.git_enabled:
+            self.generate()
+            return
+
+        with GitPublication(BASE_DIR).session() as publication:
+            self.generate()
+            if self.valid_proxies:
+                message = f"Actualizacion automatica proxies: {datetime.now().isoformat(timespec='seconds')}"
+                publication.publish(
+                    [self.config.raw_proxies_file, self.config.valid_proxies_file, self.config.proxy_list_dir],
+                    message,
+                )
+                LOGGER.info("Cambios subidos a Git")
+            else:
+                LOGGER.warning("No hay proxies validos para subir a Git")
+
+    def generate(self) -> None:
+        self.sticky_valid_proxies = self.load_previous_valid_proxies()
         if self.config.engine == "go" and not self.config.go_checker.is_file():
             raise FileNotFoundError(f"Compila golang_checker primero: {self.config.go_checker}")
         if self.config.low_priority:
@@ -1197,14 +1196,6 @@ class ProxyAtlas:
             self.save_proxies()
         finally:
             self.history.export()
-
-        if self.config.git_enabled and self.valid_proxies:
-            try:
-                self.git_operations()
-            except subprocess.CalledProcessError as exc:
-                LOGGER.error("Error en Git: %s", exc)
-        elif self.config.git_enabled:
-            LOGGER.warning("No hay proxies validos para subir a Git")
 
 
 def parse_args() -> argparse.Namespace:

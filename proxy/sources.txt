@@ -75,7 +75,7 @@ https://raw.githubusercontent.com/casals-ar/proxy-list/main/socks5
 https://raw.githubusercontent.com/casals-ar/proxy-list/main/socks4
 https://raw.githubusercontent.com/casals-ar/proxy-list/main/https
 https://raw.githubusercontent.com/casals-ar/proxy-list/main/http
-https://raw.githubusercontent.com/Tsprnay/Proxy-lists/master/proxies/all.txt
+https://github-proxy-list.shawty.club/all.txt
 https://raw.githubusercontent.com/tuanminpay/live-proxy/master/https.txt
 https://raw.githubusercontent.com/ProxyScraper/ProxyScraper/main/https.txt
 https://raw.githubusercontent.com/jetkai/proxy-list/refs/heads/main/online-proxies/txt/proxies-socks4.txt
@@ -127,8 +127,8 @@ https://raw.githubusercontent.com/TuanMinPay/live-proxy/master/socks5.txt
 https://raw.githubusercontent.com/TuanMinPay/live-proxy/master/socks4.txt
 https://raw.githubusercontent.com/tuanminpay/live-proxy/master/all.txt
 https://raw.githubusercontent.com/TuanMinPay/live-proxy/master/all.txt
-https://raw.githubusercontent.com/Tsprnay/Proxy-lists/master/proxies/https.txt
-https://raw.githubusercontent.com/Tsprnay/Proxy-lists/master/proxies/http.txt
+https://github-proxy-list.shawty.club/https.txt
+https://github-proxy-list.shawty.club/http.txt
 https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks5.txt
 https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks4.txt
 https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/http.txt
